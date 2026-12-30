@@ -1,7 +1,11 @@
 import { exec } from '@actions/exec';
-import { info, exportVariable } from '@actions/core';
+import { info, warning, exportVariable } from '@actions/core';
 import type { IMetanormaSettings } from './metanorma-settings.js';
-import { Version, MINIMUM_MODERN_VERSION } from './version-helper.js';
+import {
+  Version,
+  MINIMUM_MODERN_VERSION,
+  MINIMUM_CHANGED_SINCE_VERSION
+} from './version-helper.js';
 import type { ExecListeners } from '@actions/exec';
 
 export class MetanormaCommandManager {
@@ -68,6 +72,18 @@ export class MetanormaCommandManager {
 
     if (this.settings.agreeToTerms) {
       args.push('--agree-to-terms');
+    }
+
+    // Incremental site generation (version-dependent)
+    if (this.settings.changedSince) {
+      if (version.gte(MINIMUM_CHANGED_SINCE_VERSION)) {
+        args.push('--changed-since', this.settings.changedSince);
+      } else {
+        warning(
+          `changed-since requires metanorma >= ${MINIMUM_CHANGED_SINCE_VERSION.toString()} ` +
+            `(found ${version.toString()}); rebuilding all documents`
+        );
+      }
     }
 
     // Font installation flags (version-dependent)

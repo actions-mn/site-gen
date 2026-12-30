@@ -17,6 +17,7 @@ export async function getInputs(): Promise<IMetanormaSettings> {
     progress: getBooleanInput('progress'),
     useBundler: getBooleanInput('use-bundler'),
     timestamps: getBooleanInput('timestamps'),
+    changedSince: getChangedSince(),
 
     // Computed
     workspacePath: getWorkspacePath()
@@ -38,6 +39,15 @@ function getOutputDir(): string {
 function getConfigFile(): string {
   const input = getInput('config-file') || 'metanorma.yml';
   validateFilename(input, 'config-file');
+  return input;
+}
+
+function getChangedSince(): string | undefined {
+  const input = getInput('changed-since');
+  if (!input) {
+    return undefined;
+  }
+  validateGitRef(input, 'changed-since');
   return input;
 }
 
@@ -74,6 +84,22 @@ export function validatePath(input: string, paramName: string): string {
   }
 
   return input;
+}
+
+export function validateGitRef(ref: string, paramName: string): void {
+  // A git ref must not start with '-' (would be parsed as an option by
+  // metanorma-cli) and must not contain path traversal or whitespace.
+  if (!/^[A-Za-z0-9][A-Za-z0-9._/~^@{}+-]*$/.test(ref)) {
+    throw new Error(`Invalid Git ref in ${paramName}: ${ref}`);
+  }
+
+  if (ref.includes('..')) {
+    throw new Error(`Path traversal detected in ${paramName}: ${ref}`);
+  }
+
+  if (ref.length > 255) {
+    throw new Error(`Git ref too long in ${paramName} (max 255 characters)`);
+  }
 }
 
 export function validateFilename(filename: string, paramName: string): void {

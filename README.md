@@ -61,6 +61,7 @@ This action requires Metanorma CLI to be installed. You can install it using:
 | `progress` | Display progress-related logs during processing | No | `false` |
 | `use-bundler` | Use bundler to execute metanorma | No | `false` |
 | `timestamps` | Add timestamps to log output | No | `false` |
+| `changed-since` | Git ref (commit SHA, tag, or branch) to rebuild only documents changed since that ref; requires metanorma-cli >= 1.19.6 | No | `''` |
 
 ## Outputs
 
@@ -120,6 +121,26 @@ jobs:
     use-bundler: true
     agree-to-terms: true
 ```
+
+### Incremental Site Generation
+```yml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0 # `changed-since` needs the base commit in git history
+
+- uses: actions-mn/site-gen@v2
+  with:
+    agree-to-terms: true
+    changed-since: ${{ github.event.before }}
+```
+
+When `changed-since` is set, the action passes `--changed-since <ref>` to
+`metanorma site generate`, which rebuilds only the documents whose sources
+changed since that Git ref and keeps the existing output of the others. The
+previous output must already be present in the output directory (for example
+restored from cache by `actions-mn/build-and-publish`). With metanorma-cli
+older than 1.19.6 the flag is not supported; the action logs a warning and
+performs a full rebuild.
 
 ### Docker Container Usage
 ```yml
@@ -181,8 +202,9 @@ This action exports the following environment variables for debugging:
 
 | Metanorma Version | Support Status |
 |-------------------|----------------|
-| >= 1.10.0 | ✅ Full support (modern flags) |
-| < 1.10.0 | ✅ Legacy support (legacy flags) |
+| >= 1.19.6 | ✅ Full support (modern flags, `--changed-since`) |
+| >= 1.10.0, < 1.19.6 | ✅ Modern flags; `changed-since` falls back to a full rebuild |
+| < 1.10.0 | ✅ Legacy support (legacy flags; no `changed-since`) |
 
 ## Platform Support
 

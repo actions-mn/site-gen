@@ -12,6 +12,7 @@ export interface IMetanormaSettings {
   progress: boolean;
   useBundler: boolean;
   timestamps: boolean;
+  changedSince?: string;
 
   // Computed values
   metanormaVersion?: string;

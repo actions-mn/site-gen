@@ -37,3 +37,6 @@ export class Version {
 }
 
 export const MINIMUM_MODERN_VERSION = new Version(1, 10, 0);
+
+// `metanorma site generate --changed-since` was added in metanorma-cli 1.19.6
+export const MINIMUM_CHANGED_SINCE_VERSION = new Version(1, 19, 6);

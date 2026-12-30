@@ -171,5 +171,51 @@ describe('MetanormaCommandManager', () => {
 
       expect(cmd).toContain('--no-continue-without-fonts');
     });
+
+    it('should add --changed-since for supported versions', async () => {
+      const manager = new MetanormaCommandManager(
+        createSettings({ changedSince: 'abc1234' })
+      );
+      const version = new Version(1, 19, 6);
+
+      const cmd = await manager.getSiteGenerateCommand(
+        version,
+        '_site',
+        'metanorma.yml'
+      );
+
+      const index = cmd.indexOf('--changed-since');
+      expect(index).toBeGreaterThan(-1);
+      expect(cmd[index + 1]).toBe('abc1234');
+    });
+
+    it('should omit --changed-since for older versions', async () => {
+      const manager = new MetanormaCommandManager(
+        createSettings({ changedSince: 'abc1234' })
+      );
+      const version = new Version(1, 19, 5);
+
+      const cmd = await manager.getSiteGenerateCommand(
+        version,
+        '_site',
+        'metanorma.yml'
+      );
+
+      expect(cmd).not.toContain('--changed-since');
+      expect(cmd).not.toContain('abc1234');
+    });
+
+    it('should omit --changed-since when not set', async () => {
+      const manager = new MetanormaCommandManager(createSettings());
+      const version = new Version(1, 19, 6);
+
+      const cmd = await manager.getSiteGenerateCommand(
+        version,
+        '_site',
+        'metanorma.yml'
+      );
+
+      expect(cmd).not.toContain('--changed-since');
+    });
   });
 });
