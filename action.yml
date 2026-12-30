@@ -47,7 +47,10 @@ inputs:
     required: false
     default: 'false'
   changed-since:
-    description: 'Git ref (commit SHA, tag, or branch) to rebuild only documents changed since that ref (requires metanorma-cli >= 1.19.6; older versions rebuild all documents)'
+    description: |
+      Git ref (commit SHA, tag, or branch) to rebuild only documents changed
+      since that ref (requires metanorma-cli >= 1.19.6; older versions rebuild
+      all documents)
     required: false
     default: ''
 
