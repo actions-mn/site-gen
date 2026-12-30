@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { validatePath, validateFilename } from '../src/input-helper.js';
+import {
+  validatePath,
+  validateFilename,
+  validateGitRef
+} from '../src/input-helper.js';
 
 describe('Input Validation', () => {
   describe('validatePath', () => {
@@ -34,6 +38,59 @@ describe('Input Validation', () => {
       const longPath = 'a'.repeat(256);
       expect(() => validatePath(longPath, 'source-path')).toThrow(
         'Path too long'
+      );
+    });
+  });
+
+  describe('validateGitRef', () => {
+    it('should accept commit SHAs, tags and branch names', () => {
+      expect(() =>
+        validateGitRef('a1b2c3d4e5f6', 'changed-since')
+      ).not.toThrow();
+      expect(() =>
+        validateGitRef(
+          '0123456789abcdef0123456789abcdef01234567',
+          'changed-since'
+        )
+      ).not.toThrow();
+      expect(() => validateGitRef('v1.2.3', 'changed-since')).not.toThrow();
+      expect(() =>
+        validateGitRef('origin/main', 'changed-since')
+      ).not.toThrow();
+      expect(() => validateGitRef('HEAD~1', 'changed-since')).not.toThrow();
+    });
+
+    it('should reject refs starting with a dash', () => {
+      expect(() =>
+        validateGitRef('--output-dir=/tmp', 'changed-since')
+      ).toThrow('Invalid Git ref');
+    });
+
+    it('should reject refs with whitespace or shell characters', () => {
+      expect(() => validateGitRef('foo bar', 'changed-since')).toThrow(
+        'Invalid Git ref'
+      );
+      expect(() => validateGitRef('foo;rm -rf /', 'changed-since')).toThrow(
+        'Invalid Git ref'
+      );
+      expect(() => validateGitRef('$(whoami)', 'changed-since')).toThrow(
+        'Invalid Git ref'
+      );
+    });
+
+    it('should reject path traversal', () => {
+      expect(() => validateGitRef('../main', 'changed-since')).toThrow(
+        'Invalid Git ref'
+      );
+      expect(() => validateGitRef('refs/../main', 'changed-since')).toThrow(
+        'Path traversal detected'
+      );
+    });
+
+    it('should reject overly long refs', () => {
+      const longRef = 'a'.repeat(256);
+      expect(() => validateGitRef(longRef, 'changed-since')).toThrow(
+        'Git ref too long'
       );
     });
   });
