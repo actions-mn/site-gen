@@ -20,7 +20,7 @@ A secure and robust GitHub Action for generating Metanorma sites from source doc
 ## Quick Start
 
 ```yml
-- uses: actions-mn/site-gen@v2
+- uses: actions-mn/site-gen@v1
   with:
     source-path: docs
     config-file: metanorma.yml
@@ -33,7 +33,7 @@ This action requires Metanorma CLI to be installed. You can install it using:
 
 ### Option 1: Using actions-mn/setup (Recommended)
 ```yml
-- uses: actions-mn/setup@v3
+- uses: actions-mn/setup@v1
 ```
 
 ### Option 2: Using gem
@@ -56,7 +56,7 @@ This action requires Metanorma CLI to be installed. You can install it using:
 | `config-file` | Metanorma configuration (manifest) file name | No | `metanorma.yml` |
 | `agree-to-terms` | Agree to all third-party licensing terms | No | `false` |
 | `install-fonts` | Install missing fonts automatically | No | `true` |
-| `continue-without-fonts` | Continue processing even when fonts are missing | No | `false` |
+| `continue-without-fonts` | Continue processing even when fonts are missing | No | `true` |
 | `strict` | Run metanorma in strict mode (fail on warnings) | No | `false` |
 | `progress` | Display progress-related logs during processing | No | `false` |
 | `use-bundler` | Use bundler to execute metanorma | No | `false` |
@@ -83,15 +83,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-mn/setup@v3
-      - uses: actions-mn/site-gen@v2
+      - uses: actions-mn/setup@v1
+      - uses: actions-mn/site-gen@v1
         with:
           agree-to-terms: true
 ```
 
 ### Advanced Configuration
 ```yml
-- uses: actions-mn/site-gen@v2
+- uses: actions-mn/site-gen@v1
   id: generate
   with:
     source-path: documents
@@ -116,7 +116,7 @@ jobs:
 - name: Install dependencies
   run: bundle install
 
-- uses: actions-mn/site-gen@v2
+- uses: actions-mn/site-gen@v1
   with:
     use-bundler: true
     agree-to-terms: true
@@ -128,7 +128,7 @@ jobs:
   with:
     fetch-depth: 0 # `changed-since` needs the base commit in git history
 
-- uses: actions-mn/site-gen@v2
+- uses: actions-mn/site-gen@v1
   with:
     agree-to-terms: true
     changed-since: ${{ github.event.before }}
@@ -151,7 +151,7 @@ jobs:
       image: metanorma/metanorma:latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions-mn/site-gen@v2
+      - uses: actions-mn/site-gen@v1
         with:
           agree-to-terms: true
           install-fonts: false
