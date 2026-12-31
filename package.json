@@ -1,6 +1,6 @@
 {
   "name": "metanorma-site-generate",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Generate a Metanorma site from source documents",
   "main": "dist/index.js",
   "engines": {

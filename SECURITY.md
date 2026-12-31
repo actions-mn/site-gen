@@ -67,10 +67,10 @@ When using this action, follow these security best practices:
 ### 1. Use Specific Versions
 ```yml
 # Good: Use specific version tags
-- uses: actions-mn/site-gen@v2.1.0
+- uses: actions-mn/site-gen@v1.0.0
 
 # Avoid: Using moving tags in production
-- uses: actions-mn/site-gen@main
+- uses: actions-mn/site-gen@v1
 ```
 
 ### 2. Validate Inputs
@@ -99,7 +99,7 @@ permissions:
 ### 5. Secure Secrets Management
 ```yml
 # Use GitHub secrets for sensitive data
-- uses: actions-mn/site-gen@v2.1.0
+- uses: actions-mn/site-gen@v1.0.0
   with:
     agree-to-terms: ${{ secrets.AGREE_TO_TERMS }}
 ```
