@@ -46,7 +46,7 @@ jobs:
           path: cc
 
       - name: Setup Metanorma
-        uses: actions-mn/setup@v3
+        uses: actions-mn/setup@v1
 
       - name: Test basic parameters
         uses: ./
@@ -95,7 +95,7 @@ jobs:
           path: cc
 
       - name: Setup Metanorma
-        uses: actions-mn/setup@v3
+        uses: actions-mn/setup@v1
 
       - name: Test with advanced parameters
         id: test-action
@@ -228,7 +228,7 @@ jobs:
           path: cc
 
       - name: Setup Metanorma
-        uses: actions-mn/setup@v3
+        uses: actions-mn/setup@v1
 
       - name: Test with timestamps
         id: test-timestamps

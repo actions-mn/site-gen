@@ -26,6 +26,32 @@ export async function getSource(settings: IMetanormaSettings): Promise<void> {
   await commandManager.execute(version);
 
   // Set outputs
+  setOutput('site-path', resolveSitePath(settings));
+  setOutput('config-used', resolveConfigPath(settings));
   setOutput('metanorma-version', version.toString());
   info('Metanorma site generation completed successfully');
+}
+
+/**
+ * Resolve the generated site directory. metanorma runs with cwd set to
+ * sourcePath, so output-dir is relative to sourcePath.
+ */
+export function resolveSitePath(settings: IMetanormaSettings): string {
+  return resolve(
+    settings.workspacePath,
+    settings.sourcePath,
+    settings.outputDir
+  );
+}
+
+/**
+ * Resolve the configuration file that was used. It is relative to sourcePath
+ * because metanorma runs with cwd set to sourcePath.
+ */
+export function resolveConfigPath(settings: IMetanormaSettings): string {
+  return resolve(
+    settings.workspacePath,
+    settings.sourcePath,
+    settings.configFile
+  );
 }
