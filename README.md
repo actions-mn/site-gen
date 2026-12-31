@@ -82,7 +82,7 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions-mn/setup@v1
       - uses: actions-mn/site-gen@v1
         with:
@@ -105,7 +105,7 @@ jobs:
     timestamps: true
 
 - name: Upload site
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: generated-site
     path: ${{ steps.generate.outputs.site-path }}
@@ -124,7 +124,7 @@ jobs:
 
 ### Incremental Site Generation
 ```yml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
   with:
     fetch-depth: 0 # `changed-since` needs the base commit in git history
 
@@ -150,7 +150,7 @@ jobs:
     container:
       image: metanorma/metanorma:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions-mn/site-gen@v1
         with:
           agree-to-terms: true
